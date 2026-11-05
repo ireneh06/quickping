@@ -17,10 +17,22 @@ body {
 }
 
 .header {
+  display: flex;
+  flex-direction: row;
+}
+
+.status-bar {
+  flex: 9;
   cursor: move;
   /*shows area is movable*/
   user-select: none;
   /*prevents marking text*/
+}
+
+.close-button {
+  flex: 1;
+  cursor: pointer;
+  color: red;
 }
 
 .input-section {
