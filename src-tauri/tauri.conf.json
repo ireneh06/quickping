@@ -13,11 +13,11 @@
     "windows": [
       {
         "title": "quickping",
-        "width": 300,
-        "height": 150,
+        "width": 600,
+        "height": 300,
         "resizable": false,
-        "center": false,
-        "decorations": false
+        "center": true,
+        "decorations": true
       }
     ],
     "security": {

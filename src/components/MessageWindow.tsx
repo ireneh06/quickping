@@ -1,94 +1,47 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import { getCurrentWindow, currentMonitor } from "@tauri-apps/api/window";
 import { LogicalPosition } from "@tauri-apps/api/window";
+import { listen, emit } from "@tauri-apps/api/event";
 import "../styles/message.css"
+
 
 
 function MessageWindow() {
     const [message, setMessage] = useState("");
-
-    //reference to websocket, allows to store value that is retained between render passes
-    const socketRef = useRef<WebSocket | null>(null);
-    const [connectionStatus, setConnectionStatus] = useState("Connecting...");
     const [receivedMessage, setReceivedMessage] = useState("");
+    const [connectionStatus, setConnectionStatus] = useState("Disconnected");
 
-    const [serverAddress, setServerAddress] = useState("localhost");
-    const [pairingCode, setPairingCode] = useState("");
 
-    //connect to server
-    function connectToServer() {
-        const address = serverAddress.trim();
-        const code = pairingCode.trim();
-        if (!address || !code) {
-            setConnectionStatus("Enter IP and Code")
-            return;
-        }
+    async function sendMessage() {
+        if (!message.trim()) return;
 
-        socketRef.current?.close();
-        setConnectionStatus("Connecting...");
-        const socket = new WebSocket(`ws://${address}:8080`)
-        socketRef.current = socket;
-
-        socket.onopen = () => {
-            socket.send(JSON.stringify({
-                type: "auth",
-                code: code
-            }));
-        }
-
-        socket.onmessage = (event) => {
-            try {
-                const data = JSON.parse(event.data);
-                if (data.type === "auth") {
-                    if (data.success) {
-                        setConnectionStatus("Connected");
-                    } else {
-                        setConnectionStatus("Wrong pairing code");
-                    }
-                }
-
-                if (data.type === "chat") {
-                    setReceivedMessage(data.text);
-                }
-            } catch {
-                console.error("Invalid server message");
-            }
-        }
-
-        socket.onclose = () => {
-            setConnectionStatus("Disconnected");
-        };
-
-        socket.onerror = () => {
-            setConnectionStatus("Connection error");
-        };
-
+        await emit("send-message", message.trim());
+        setMessage("");
     }
 
-    function sendMessage() {
-        const socket = socketRef.current;
-
-        if (
-            socket &&
-            socket.readyState === WebSocket.OPEN &&
-            connectionStatus === "Connected" &&
-            message.trim()
-        ) {
-            socket.send(JSON.stringify({
-                type: "chat",
-                text: message.trim()
-            }));
-
-            setMessage("");
-        }
-    }
-
-    // Close connection when app closes
     useEffect(() => {
+        let unlistenMessage: (() => void) | undefined;
+        let unlistenStatus: (() => void) | undefined;
+
+        async function setupListeners() {
+            unlistenMessage = await listen<string>("new-message", (event) => {
+                setReceivedMessage(event.payload);
+            });
+
+            unlistenStatus = await listen<string>("connection-status", (event) => {
+                setConnectionStatus(event.payload);
+            });
+            await emit("message-window-ready");
+        }
+
+        setupListeners();
+
         return () => {
-            socketRef.current?.close();
+            unlistenMessage?.();
+            unlistenStatus?.();
         };
     }, []);
+
 
 
     //window position
@@ -125,8 +78,8 @@ function MessageWindow() {
     //tauri needs permission to set window position/ always on top
     //src-tauri/capabilities/default.json
 
-    function close() {
-        window.close();
+    async function close() {
+        await getCurrentWindow().close();
     }
 
 

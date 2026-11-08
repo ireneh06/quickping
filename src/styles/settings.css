@@ -1,0 +1,56 @@
+.settings-window {
+    padding: 16px;
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.header {
+    display: flex;
+}
+
+.input-section {
+    display: flex;
+    gap: 10px;
+    flex-direction: column;
+}
+
+.server-address-input,
+.pairing-code-input {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+}
+
+input {
+    resize: none;
+    padding: 9px;
+    border: none;
+    border-radius: 8px;
+    background: #e3e6ef;
+}
+
+button {
+    background: #5278ed;
+    border: none;
+    border-radius: 6px;
+    padding: 9px 20px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #4065d5;
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* span {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+} */

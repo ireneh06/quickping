@@ -3,13 +3,15 @@
   "identifier": "default",
   "description": "Capability for the main window",
   "windows": [
-    "main"
+    "main",
+    "message"
   ],
   "permissions": [
     "core:default",
     "opener:default",
     "core:window:allow-set-position",
     "core:window:allow-set-always-on-top",
-    "core:window:allow-start-dragging"
+    "core:window:allow-start-dragging",
+    "core:webview:allow-create-webview-window"
   ]
 }

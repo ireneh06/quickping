@@ -1,15 +1,17 @@
-import { useEffect, useState, useRef } from "react";
-import { getCurrentWindow, currentMonitor } from "@tauri-apps/api/window";
-import { LogicalPosition } from "@tauri-apps/api/window";
 import "./App.css";
 import MessageWindow from "./components/MessageWindow";
+import SettingsWindow from "./components/SettingsWindow";
 
 function App() {
+  //reads params of url: index.html?window=message
+  const params = new URLSearchParams(window.location.search);
+  const windowType = params.get("window");
 
 
-  return (
-    <MessageWindow></MessageWindow>
-  );
+  if (windowType === "message") {
+    return <MessageWindow></MessageWindow>
+  }
+  return <SettingsWindow></SettingsWindow>;
 }
 
 export default App;
