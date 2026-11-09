@@ -4,26 +4,69 @@
     height: 100vh;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
+    box-sizing: border-box;
 }
 
 .header {
     display: flex;
     flex-direction: row;
+    align-items: center;
 }
 
 .status-bar {
     flex: 9;
     cursor: move;
-    /*shows area is movable*/
     user-select: none;
-    /*prevents marking text*/
 }
 
 .close-button {
     flex: 1;
     cursor: pointer;
     color: red;
+    text-align: right;
+    font-weight: bold;
+}
+
+.message-list {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+    min-height: 0;
+    padding-right: 4px;
+}
+
+.message-bubble {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-width: 85%;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #f0f3ff;
+    color: #1f2937;
+}
+
+.message-bubble.mine {
+    align-self: flex-end;
+    background: #dfe8ff;
+}
+
+.message-bubble.peer {
+    align-self: flex-start;
+    background: #edf2f7;
+}
+
+.message-bubble strong {
+    font-size: 0.72rem;
+    opacity: 0.8;
+}
+
+.empty-state {
+    opacity: 0.7;
+    font-size: 0.9rem;
 }
 
 .input-section {
@@ -32,6 +75,7 @@
 }
 
 input {
+    flex: 1;
     resize: none;
     padding: 9px;
     border: none;

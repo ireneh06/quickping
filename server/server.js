@@ -55,12 +55,10 @@ wss.on("connection", (socket) => {
         }
 
 
-        //send message to other connected & auth clients:
+        //send message to every authenticated client, including the sender so
+        //the current device can immediately display its own message.
         wss.clients.forEach((client) => {
-            if (client.readyState === WebSocket.OPEN &&
-                client !== socket &&
-                client.authenticated
-            ) {
+            if (client.readyState === WebSocket.OPEN && client.authenticated) {
                 client.send(JSON.stringify({
                     type: "chat",
                     text: message.text

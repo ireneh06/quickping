@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { listen, emitTo } from "@tauri-apps/api/event";
 
 
@@ -54,13 +54,18 @@ function useWebSocket(serverAddress: string, pairingCode: string) {
         };
     }, [connectionStatus]);
 
-    function connectToServer() {
-        const address = serverAddress.trim();
-        const code = pairingCode.trim();
+    const connectToServer = useCallback((
+        addressInput = serverAddress,
+        codeInput = pairingCode
+    ) => {
+        let authRejected = false;
+        const address = addressInput.trim();
+        const code = codeInput.trim();
         if (!address || !code) {
             setConnectionStatus("Enter IP and Code")
             return;
         }
+        console.log("3. Connecting to:", address, code);
 
         socketRef.current?.close();
         setIsAuthenticated(false);
@@ -69,6 +74,7 @@ function useWebSocket(serverAddress: string, pairingCode: string) {
         socketRef.current = socket;
 
         socket.onopen = () => {
+            console.log("4. WebSocket connected");
             socket.send(JSON.stringify({
                 type: "auth",
                 code: code
@@ -76,6 +82,8 @@ function useWebSocket(serverAddress: string, pairingCode: string) {
         }
 
         socket.onmessage = async (event) => {
+            if (socketRef.current !== socket) return;
+            console.log("5. Server response:", event.data);
             try {
                 const data = JSON.parse(event.data);
                 if (data.type === "auth") {
@@ -83,6 +91,7 @@ function useWebSocket(serverAddress: string, pairingCode: string) {
                         setConnectionStatus("Connected");
                         setIsAuthenticated(true);
                     } else {
+                        authRejected = true;
                         setConnectionStatus("Wrong pairing code");
                         setIsAuthenticated(false);
                     }
@@ -97,14 +106,18 @@ function useWebSocket(serverAddress: string, pairingCode: string) {
         }
 
         socket.onclose = () => {
-            setConnectionStatus("Disconnected");
+            if (socketRef.current !== socket) return;
+            setIsAuthenticated(false);
+            if (!authRejected) setConnectionStatus("Disconnected");
         };
 
         socket.onerror = () => {
-            setConnectionStatus("Connection error");
+            if (socketRef.current === socket) {
+                setConnectionStatus("Connection error");
+            }
         };
 
-    }
+    }, [serverAddress, pairingCode]); //function stable aslong as serverAddress and pairingCode are stable, otherwise it will be recreated on every render
 
     useEffect(() => {
         return () => {
