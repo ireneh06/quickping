@@ -8,7 +8,7 @@
     box-sizing: border-box;
 }
 
-.header {
+.message-window .header {
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -21,11 +21,18 @@
 }
 
 .close-button {
-    flex: 1;
+    flex: 0 0 auto;
+    padding: 2px 8px;
+    background: transparent;
     cursor: pointer;
-    color: red;
+    color: #b42318;
     text-align: right;
     font-weight: bold;
+    font-size: 1.2rem;
+}
+
+.close-button:hover {
+    background: #fee4e2;
 }
 
 .message-list {
@@ -69,12 +76,12 @@
     font-size: 0.9rem;
 }
 
-.input-section {
+.message-window .input-section {
     display: flex;
     gap: 10px;
 }
 
-input {
+.message-window input {
     flex: 1;
     resize: none;
     padding: 9px;
@@ -83,7 +90,7 @@ input {
     background: #e3e6ef;
 }
 
-button {
+.message-window button:not(.close-button) {
     background: #5278ed;
     border: none;
     border-radius: 6px;
@@ -93,15 +100,15 @@ button {
     cursor: pointer;
 }
 
-button:hover {
+.message-window button:not(.close-button):hover {
     background: #4065d5;
 }
 
-button:disabled {
+.message-window button:disabled {
     opacity: 0.4;
     cursor: not-allowed;
 }
 
-span {
+.message-window span {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
