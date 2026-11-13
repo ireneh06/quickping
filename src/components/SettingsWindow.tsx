@@ -9,7 +9,7 @@ import HostView from "./HostView";
 
 function SettingsWindow() {
     const [activeView, setActiveView] = useState<"connect" | "host">("connect");
-    const [serverAddress, setServerAddress] = useState("localhost");
+    const [serverAddress, setServerAddress] = useState("");
     const [pairingCode, setPairingCode] = useState("");
     const [hostPairingCode, setHostPairingCode] = useState("");
     const [hostIpAddress, setHostIpAddress] = useState("");
@@ -199,6 +199,7 @@ function SettingsWindow() {
             <div className="header">
                 <span>{activeView === "connect" ? "Connect to another laptop" : "Host your own server"}</span>
             </div>
+
             {activeView === "connect" ? (
                 <ConnectView
                     serverAddress={serverAddress}
